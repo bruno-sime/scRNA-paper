@@ -47,7 +47,7 @@ The strict score threshold was zero. Ties were excluded, leaving 2.36% of cells.
 - [Diagnostics](diagnostics/) contains barcode correspondence and marker detection results.
 - [QC and reclustering](qc_sensitivity/) contains two separate analyses. Files beginning with qc_v2_ describe conservative filtering. The compressed classification table includes all candidate and rejected barcodes. The remaining files describe matched reclustering, including session_info.txt.
 - The supplementary baseline has 27 clusters for 9,710 cells. The primary baseline has 28. The reason for this difference is unresolved. Interpret cluster identifiers 15 and 23 only within the supplementary analysis. Use cell barcodes for comparisons across runs.
-- Conservative QC retained 3,387 cells, including 300 of 411 loose-selected cells. RUN_ALL.R does not regenerate the supplementary analyses. Their original scripts are absent.
+- Conservative QC retained 3,387 cells, including 300 of 411 loose-selected cells. RUN_ALL.R does not regenerate the supplementary analyses. The [original scripts and input requirements](supplementary/README.md) are provided separately.
 
 ## Citation
 
