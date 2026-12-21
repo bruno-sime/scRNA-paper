@@ -1,218 +1,54 @@
-# Marker Gene-Guided Subsetting Pipeline for scRNA-seq
+# Target-cell refinement for focused scRNA-seq reanalysis without prior isolation
 
-This repository contains an R-based single-cell RNA-seq (scRNA-seq) workflow designed to:
-- mitigate signal shadowing in heterogeneous datasets
-- isolate target cell populations using marker genes
-- compare baseline analysis against marker-guided subsetting (loose and strict modes)
-- produce publication-ready tables and figures
+This repository accompanies the study of marker-guided cell selection in zebrafish ventricular tissue and simulated single-cell data. Each selected population is reanalysed from its raw counts. The whole-tissue analysis provides a reference for interpreting the selected populations.
 
-## 1) Overview
+## Run the main workflow
 
-The core strategy evaluates three analytical configurations:
+Use a fresh working copy because runs replace tracked results. The original environment used R 4.5.2. See [session information](outputs/sessionInfo.txt) for package versions. Install Seurat, SeuratWrappers, Matrix, aricode, cowplot, ggplot2, mclust and splatter. Check that ReadAlevin is available in your environment. The repository does not include a locked environment.
 
-1. Baseline: global analysis using all cells
-2. Loose subsetting: permissive marker-expression filter
-3. Strict subsetting: module score-based filtering with thresholding
+1. Prepare the [Alevin inputs](data/README.md).
+2. From the repository root, run the following command.
 
-Primary objectives:
-- improve recovery of biologically relevant markers
-- enhance interpretability of target cell populations
-- reduce background-driven masking effects during downstream analysis
+~~~sh
+Rscript run.R
+~~~
 
-## 2) Results Included in This Repository
+RUN_ALL.R runs scripts 01, 02, 03, 04, 06, 08, 09, 10 and 11 in order. Logs go to ../logs. Tables, figures and intermediate objects go to outputs/. The final export writes generated_results.tex and five PDFs under outputs/manuscript/. To export directly into an existing LaTeX project, set SCRNA_PAPER_DIR to its absolute path. Files with matching names will be overwritten.
 
-### 2.1 Final Summary (tables/final_summary.csv)
+To regenerate only the manuscript files from the checked-in results, run the following command from the repository root.
 
-| method   | cells | clusters |
-|----------|-------|----------|
-| baseline | 9710  | 27       |
-| loose    | 411   | 6        |
-| strict   | 227   | 4        |
+~~~sh
+Rscript 11_export_manuscript_values.R
+~~~
 
-### 2.2 Comparative Metrics (tables/summary_metrics.csv)
+## Main results
 
-| method   | cells | clusters | markers | entropy |
-|----------|-------|----------|---------|---------|
-| baseline | 9710  | 27       | 13467   | 3.0762  |
-| loose    | 411   | 6        | 5680    | 1.7269  |
-| strict   | 227   | 4        | 3676    | 1.3802  |
+[Primary analysis](outputs/tables/summary_metrics.csv)
 
-### 2.3 Simulation-Based Validation (tables/simulation_validation.csv)
+| Branch | Cells | Clusters | Unique markers |
+|---|---:|---:|---:|
+| Baseline | 9,710 | 28 | 2,736 |
+| Loose | 411 | 4 | 4,742 |
+| Strict | 229 | 2 | 2,699 |
 
-| metric              | value   | n_cells | n_clusters |
-|---------------------|---------|---------|------------|
-| adjusted_rand_index | 0.07824 | 4000    | 7          |
+The strict score threshold was zero. Ties were excluded, leaving 2.36% of cells. Marker counts describe within-branch contrasts and do not establish cell identity.
 
-### 2.4 Additional Analyses
+[Held-out benchmark](outputs/tables/robust_benchmark_per_run.csv) across 27 datasets with nine parameter combinations and three replicates each. Values are unweighted means of per-dataset metrics.
 
-- Threshold sensitivity: tables/sensitivity.csv
-- Clustering stability: tables/stability.csv
-- Signal shadowing figure: figures/signal_shadowing.png
+| Method | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| Seurat cluster annotation | 0.856 | 0.831 | 0.825 |
+| Loose | 0.058 | 1.000 | 0.108 |
+| Strict | 0.551 | 0.953 | 0.645 |
+| Discovery and refinement | 0.130 | 0.312 | 0.172 |
 
-## 3) Repository Structure
+## Supplementary analyses and limits
 
-```text
-.
-├── README.md
-├── figures/
-│   ├── fig1_umap_comparison.(png|pdf)
-│   ├── fig2_quality_metrics.(png|pdf)
-│   ├── fig3_sensitivity_analysis.(png|pdf)
-│   ├── fig4_cluster_distribution.(png|pdf)
-│   ├── fig5_feature_expression.(png|pdf)
-│   ├── fig6_method_comparison.(png|pdf)
-│   ├── fig7_marker_venn.(png|pdf)
-│   ├── fig8_clockface_profile.(png|pdf)
-│   └── signal_shadowing.png
-├── rds/
-│   ├── all_cells.rds
-│   ├── baseline.rds
-│   ├── loose.rds
-│   └── strict.rds
-└── tables/
-    ├── final_summary.csv
-    ├── sensitivity.csv
-    ├── simulation_validation.csv
-    ├── stability.csv
-    └── summary_metrics.csv
-```
+- [Diagnostics](diagnostics/) contains barcode correspondence and marker detection results.
+- [QC and reclustering](qc_sensitivity/) contains two separate analyses. Files beginning with qc_v2_ describe conservative filtering. The compressed classification table includes all candidate and rejected barcodes. The remaining files describe matched reclustering, including session_info.txt.
+- The supplementary baseline has 27 clusters for 9,710 cells. The primary baseline has 28. The reason for this difference is unresolved. Interpret cluster identifiers 15 and 23 only within the supplementary analysis. Use cell barcodes for comparisons across runs.
+- Conservative QC retained 3,387 cells, including 300 of 411 loose-selected cells. RUN_ALL.R does not regenerate the supplementary analyses. Their original scripts are absent.
 
-## 4) Pipeline Scripts (Recommended for Versioning)
+## Citation
 
-For full reproducibility on GitHub, include the script directory containing:
-
-- 00_validate_pipeline.R
-- 01_preprocessing.R
-- 02_pipelines.R
-- 03_metrics.R
-- 04_signal_shadowing.R
-- 05_simulation.R
-- 06_sinsitivity_analysis.R
-- 07_stability.R
-- 08_tables_and_exports.R
-- 09_publication_figures.R
-- helpers.R
-- run.R or RUN_ALL.R (if available)
-
-## 5) Requirements
-
-### 5.1 Software
-- R >= 4.2
-- Recommended: RStudio
-
-### 5.2 R Packages
-Core packages used across the pipeline:
-
-- Seurat
-- ggplot2
-- dplyr
-- tidyr
-- scales
-- cowplot
-- mclust
-- splatter
-- aricode
-
-Optional packages (used in specific figure modules):
-- VennDiagram
-- ggalluvial
-
-### 5.3 Dependency Installation
-
-```r
-install.packages(c(
-  "Seurat", "ggplot2", "dplyr", "tidyr", "scales", "cowplot",
-  "mclust", "splatter", "aricode", "VennDiagram", "ggalluvial"
-))
-```
-
-## 6) Running the Full Pipeline
-
-### 6.1 Sequential Execution
-
-```r
-source("script/00_validate_pipeline.R")
-source("script/01_preprocessing.R")
-source("script/02_pipelines.R")
-source("script/03_metrics.R")
-source("script/04_signal_shadowing.R")
-source("script/05_simulation.R")
-source("script/06_sinsitivity_analysis.R")
-source("script/07_stability.R")
-source("script/08_tables_and_exports.R")
-source("script/09_publication_figures.R")
-```
-
-### 6.2 Expected Output Order
-
-1. rds/all_cells.rds
-2. rds/baseline.rds, rds/loose.rds, rds/strict.rds
-3. tables/summary_metrics.csv
-4. figures/signal_shadowing.png
-5. tables/simulation_validation.csv
-6. tables/sensitivity.csv
-7. tables/stability.csv
-8. tables/final_summary.csv
-9. figures/*.png and figures/*.pdf
-
-## 7) Quick Interpretation Notes
-
-- Baseline preserves global structure but retains higher heterogeneity
-- Loose subsetting substantially reduces cell count and cluster complexity
-- Strict subsetting provides higher selectivity for the target population
-- Lower entropy in loose/strict outputs indicates more concentrated profiles
-- Simulation ARI should be interpreted alongside scenario design and benchmark comparisons
-
-## 8) Reproducibility Best Practices
-
-For peer review and publication readiness, we recommend:
-
-- setting deterministic seeds across all scripts (set.seed)
-- versioning the complete script directory used for final outputs
-- exporting sessionInfo() for environment tracking
-- documenting dataset accessions (GEO/SRA/DOI)
-- versioning generated figures and summary tables
-- reporting clustering and threshold parameters in the manuscript
-
-## 9) Suggested Manuscript Statements
-
-```text
-Code Availability:
-The full pipeline source code, generated tables, and publication-ready figures
-are available in this GitHub repository.
-
-Data Availability:
-Processed objects are provided under the rds/ directory.
-Raw and processed accession numbers (GEO/SRA) should be listed here.
-```
-
-## 10) Troubleshooting
-
-### Package not found
-- Install the missing package with install.packages()
-- Restart the R session after installation
-
-### Missing .rds file
-- Confirm that the upstream script stage has completed successfully
-- Verify relative paths (script/, rds/, tables/, figures/)
-
-### Cross-machine result differences
-- Check R version and package versions
-- Compare environment metadata via sessionInfo()
-
-## 11) License
-
-Define the project license (recommended: MIT).
-
-Example:
-- MIT License
-- Copyright (c) 2026 Author Name
-
-## 12) Contact
-
-Author: Bruno Sime (update with full preferred authorship format)
-
-If this repository supports a manuscript, include:
-- manuscript title
-- journal name (when available)
-- DOI (when available)
+Use [CITATION.cff](CITATION.cff) for software attribution and record the exact commit used. The manuscript and software may have different author lists.

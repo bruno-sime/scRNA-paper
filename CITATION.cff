@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this software and identify the commit used."
+type: software
+title: "Target-Cell Refinement for Focused scRNA-seq Reanalysis Without Prior Isolation"
+authors:
+  - family-names: Sime
+    given-names: Bruno
+repository-code: "https://github.com/bruno-sime/scRNA-paper"

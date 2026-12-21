@@ -19,10 +19,9 @@ robust <- read.csv(required_tables[1], stringsAsFactors = FALSE)
 zebrafish <- read.csv(required_tables[2], stringsAsFactors = FALSE)
 selection <- read.csv(required_tables[3], stringsAsFactors = FALSE)
 
-paper_root <- normalizePath("..", mustWork = TRUE)
-if (!file.exists(file.path(paper_root, "main.tex"))) {
-  stop("Expected main.tex one directory above the code directory.")
-}
+paper_root <- Sys.getenv("SCRNA_PAPER_DIR", unset = "outputs/manuscript")
+dir.create(paper_root, recursive = TRUE, showWarnings = FALSE)
+paper_root <- normalizePath(paper_root, mustWork = TRUE)
 
 format_score <- function(x) {
   if (length(x) != 1 || is.na(x)) return("NA")
