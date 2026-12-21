@@ -1,0 +1,4 @@
+"method","cells","clusters","unique_detected_markers","cluster_size_entropy","normalization_method","marker_test"
+"baseline",9710,28,2736,3.13695484683583,"CLR (margin=1), recomputed per branch","Wilcoxon; only.pos=TRUE; min.pct=0.01; logfc.threshold=0.10"
+"loose",411,4,4742,1.36896933908148,"CLR (margin=1), recomputed per branch","Wilcoxon; only.pos=TRUE; min.pct=0.01; logfc.threshold=0.10"
+"strict",229,2,2699,0.588274577223005,"CLR (margin=1), recomputed per branch","Wilcoxon; only.pos=TRUE; min.pct=0.01; logfc.threshold=0.10"

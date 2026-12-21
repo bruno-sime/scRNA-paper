@@ -1,0 +1,5 @@
+"method","cells","clusters","cluster_entropy","mean_silhouette"
+"magrid_loose",411,4,1.36896933908148,0.0402219962905184
+"baseline_cluster15",319,4,1.23549864107605,-0.0229749013020511
+"baseline_cluster23",56,1,0,NA
+"baseline_clusters15_23",375,4,1.32280482929005,-0.0059850204775155

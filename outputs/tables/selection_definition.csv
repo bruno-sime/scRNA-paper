@@ -1,0 +1,4 @@
+"branch","selection_rule","requested_markers","available_markers","score_nbin","threshold_quantile","numeric_threshold","retained_cells","input_cells"
+"baseline","all QC-passing cells",NA,NA,NA,NA,NA,9710,9710
+"loose","raw count > 0 for at least one available loose-panel marker","MFAP4;mfap4.1;mfap4.2;mfap4.4;mfap4.10;mpeg1.1;mpeg1.3","MFAP4;mfap4.1;mfap4.2;mfap4.4;mfap4.10;mpeg1.1;mpeg1.3",NA,NA,NA,411,9710
+"strict","AddModuleScore > empirical 90th percentile","MFAP4;mfap4.1;mfap4.2;mfap4.4;mfap4.10","MFAP4;mfap4.1;mfap4.2;mfap4.4;mfap4.10",10,0.9,0,229,9710
